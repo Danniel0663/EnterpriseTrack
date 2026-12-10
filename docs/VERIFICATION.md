@@ -12,3 +12,5 @@ El tablero parte de datos ficticios de producción, ensamble, calidad y mantenim
 | Persistencia y alertas | Crear una orden deja un evento de auditoría. Las salidas se enlazan a la orden y el saldo nunca queda negativo. Las alertas se resuelven al corregir la causa. |
 
 Las verificaciones que modifican datos usan un proyecto Compose separado. La captura y los indicadores del README corresponden a la demostración inicial.
+
+GitHub Actions ejecuta Chromium en la imagen oficial de Playwright fijada en el workflow. El primer runner usó Ubuntu 26.04, una versión fuera de la matriz de soporte de Playwright 1.57. El contenedor mantiene el entorno de navegador utilizado en la comprobación local.
