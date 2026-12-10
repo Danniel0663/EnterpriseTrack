@@ -1,4 +1,4 @@
-import { Bell, Boxes, ClipboardList, Factory, LayoutGrid } from 'lucide-react';
+import { PlantGlyph } from './glyphs';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useData } from './api';
@@ -9,10 +9,10 @@ import { Alerts, Dashboard, Inventory, Orders } from './screens';
 import './styles.css';
 
 const links = [
-  { page: 'resumen', label: 'Resumen', icon: LayoutGrid },
-  { page: 'ordenes', label: 'Órdenes de trabajo', icon: ClipboardList },
-  { page: 'inventario', label: 'Inventario', icon: Boxes },
-  { page: 'alertas', label: 'Alertas', icon: Bell },
+  { page: 'resumen', label: 'Resumen', icon: 'floor' as const },
+  { page: 'ordenes', label: 'Órdenes de trabajo', icon: 'orders' as const },
+  { page: 'inventario', label: 'Inventario', icon: 'stock' as const },
+  { page: 'alertas', label: 'Alertas', icon: 'alerts' as const },
 ];
 
 function App() {
@@ -43,10 +43,10 @@ function App() {
 
   return <div className="app-shell">
     <aside className="sidebar">
-      <a className="brand" href="#/resumen"><span className="brand-icon"><Factory size={23} strokeWidth={1.8} /></span>
+      <a className="brand" href="#/resumen"><span className="brand-icon"><PlantGlyph name="brand" size={25} /></span>
         <span>EnterpriseTrack<small>Control de operaciones</small></span></a>
       <nav aria-label="Navegación principal">{links.map(link => <a key={link.page} href={'#/' + link.page}
-        aria-current={page === link.page ? 'page' : undefined}><link.icon size={19} strokeWidth={1.8} /><span>{link.label}</span>
+        aria-current={page === link.page ? 'page' : undefined}><PlantGlyph name={link.icon} size={19} /><span>{link.label}</span>
         {link.page === 'alertas' && Boolean(overview.data?.alerts) && <span className="nav-count">{overview.data?.alerts}</span>}
       </a>)}</nav>
       <a className="sidebar-api" href="/api/docs">Documentación de la API <span aria-hidden="true">↗</span></a>

@@ -1,4 +1,5 @@
-import { ArrowDownLeft, ArrowUpRight, CircleAlert, ClipboardList, Clock3, Package, X } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, X } from 'lucide-react';
+import { PlantGlyph } from './glyphs';
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { alertLabels, areaLabels, dateLabel, number, priorityLabels, statusLabels } from './api';
@@ -27,7 +28,7 @@ export function Progress({ value, tone = 'normal' }: { value: number; tone?: str
 }
 
 export function OrderTable({ orders, today }: { orders: Order[]; today?: string }) {
-  if (!orders.length) return <Blank icon={<ClipboardList />} title="Sin órdenes en esta vista" />;
+  if (!orders.length) return <Blank icon={<PlantGlyph name="orders" />} title="Sin órdenes en esta vista" />;
   return <div className="table-scroll"><table className="data-table">
     <thead><tr><th>Orden de trabajo</th><th>Área</th><th>Estado</th><th>Avance</th><th>Vencimiento</th><th>Prioridad</th></tr></thead>
     <tbody>{orders.map(order => <tr key={order.id}>
@@ -43,7 +44,7 @@ export function OrderTable({ orders, today }: { orders: Order[]; today?: string 
 }
 
 export function StockTable({ items }: { items: Stock[] }) {
-  if (!items.length) return <Blank icon={<Package />} title="Sin materiales en esta vista" />;
+  if (!items.length) return <Blank icon={<PlantGlyph name="stock" />} title="Sin materiales en esta vista" />;
   return <div className="table-scroll"><table className="data-table">
     <thead><tr><th>Material</th><th>Existencias</th><th>Punto de reposición</th><th>Estado</th></tr></thead>
     <tbody>{items.map(item => <tr key={item.id}>
@@ -58,11 +59,11 @@ export function StockTable({ items }: { items: Stock[] }) {
 }
 
 export function AlertList({ alerts }: { alerts: AlertRecord[] }) {
-  if (!alerts.length) return <Blank icon={<CircleAlert />} title="Sin alertas activas" />;
+  if (!alerts.length) return <Blank icon={<PlantGlyph name="blocked" />} title="Sin alertas activas" />;
   return <ul className="alert-list">{alerts.map(alert => <li key={alert.kind + alert.entity_id}>
     <a href={alertHref(alert)} className="alert-row">
-      <span className={'alert-icon alert-' + alert.severity}>{alert.kind === 'low_stock' ? <Package /> :
-        alert.kind === 'overdue_order' ? <Clock3 /> : <CircleAlert />}</span>
+      <span className={'alert-icon alert-' + alert.severity}>{alert.kind === 'low_stock' ? <PlantGlyph name="stock" /> :
+        alert.kind === 'overdue_order' ? <PlantGlyph name="overdue" /> : <PlantGlyph name="blocked" />}</span>
       <span className="alert-content"><strong>{alert.title}</strong><small>{alertLabels[alert.kind]} · {alert.detail}</small></span>
       <ArrowUpRight className="alert-arrow" />
     </a>

@@ -1,4 +1,4 @@
-import { ArrowRight, Bell, CalendarDays, CircleCheck, ClipboardList, Factory, Plus, Search, Timer } from 'lucide-react';
+import { ArrowRight, CalendarDays, Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 import { areaLabels, dateLabel, number, statusLabels, useData } from './api';
 import type { AlertRecord, Order, Overview, Stock } from './api';
@@ -8,44 +8,44 @@ interface ScreenProps { revision: number; retry: () => void; today?: string }
 const pageSize = 20;
 
 export function Dashboard({ overview, onCreate }: { overview: Overview; onCreate: () => void }) {
-  const cards = [
-    { label: 'Órdenes totales', value: overview.total, hint: 'Órdenes registradas', icon: ClipboardList, className: 'indigo', href: '#/ordenes' },
-    { label: 'En ejecución', value: overview.active, hint: 'Órdenes activas', icon: Timer, className: 'blue', href: '#/ordenes?estado=in_progress' },
-    { label: 'Completadas', value: overview.completed, hint: 'Órdenes al 100%', icon: CircleCheck, className: 'mint', href: '#/ordenes?estado=completed' },
-    { label: 'Alertas activas', value: overview.alerts, hint: 'Requieren atención', icon: Bell, className: 'amber', href: '#/alertas' },
+  const indicators = [
+    { label: 'En ejecución', value: overview.active, href: '#/ordenes?estado=in_progress' },
+    { label: 'Completadas', value: overview.completed, href: '#/ordenes?estado=completed' },
+    { label: 'Órdenes totales', value: overview.total, href: '#/ordenes' },
   ];
   return <>
-    <div className="page-title">
-      <div><h1>Resumen de operaciones</h1><p>Monitorea las órdenes, el avance por área y las alertas de la planta.</p></div>
-      <div className="title-actions"><span className="date-label"><CalendarDays size={17} />{dateLabel(overview.today, true)}</span>
-        <button className="button primary" onClick={onCreate}><Plus size={18} />Nueva orden</button></div>
+    <div className="page-title dispatch-title">
+      <div><h1>Resumen de operaciones</h1>
+        <p className="date-label"><CalendarDays size={16} />{dateLabel(overview.today, true)}</p></div>
+      <button className="button primary" onClick={onCreate}><Plus size={18} />Nueva orden</button>
     </div>
-    <section className="metrics" aria-label="Indicadores de operaciones">{cards.map(card =>
-      <a className="metric-card surface" href={card.href} key={card.label}>
-        <div className="metric-top"><span className={'metric-icon ' + card.className}><card.icon size={18} /></span>
-          <ArrowRight className="metric-arrow" size={17} /></div>
-        <span className="metric-label">{card.label}</span><strong>{number.format(card.value)}</strong><small>{card.hint}</small>
+    <section className="dispatch-indicators" aria-label="Indicadores de operaciones">
+      {indicators.map(item => <a href={item.href} key={item.label}>
+        <span>{item.label}</span><strong>{number.format(item.value)}</strong>
+        <ArrowRight size={16} aria-hidden="true" />
       </a>)}
+      <a href="#/alertas" className="dispatch-warning"><span>Alertas activas</span>
+        <strong>{number.format(overview.alerts)}</strong><ArrowRight size={16} aria-hidden="true" /></a>
     </section>
-    <div className="overview-panels">
-      <section className="surface">
-        <div className="panel-top"><div><h2>Avance por área</h2><p>Promedio de avance de las órdenes de cada área</p></div><Factory size={19} className="muted" /></div>
-        <ul className="area-list">{Object.entries(areaLabels).map(([area, label]) => {
-          const summary = overview.areas.find(entry => entry.area === area);
-          return <li key={area}><div><a className="row-title" href={'#/ordenes?area=' + area}>{label}</a>
-            <small>{summary?.total ?? 0} órdenes</small></div><Progress value={summary?.progress ?? 0} /></li>;
-        })}</ul>
+    <div className="dispatch-grid">
+      <section className="surface dispatch-orders">
+        <div className="panel-top"><div><h2>Órdenes por vencimiento</h2><p>Atiende primero las entregas próximas y las vencidas.</p></div>
+          <a className="text-button" href="#/ordenes">Ver órdenes <ArrowRight size={15} /></a></div>
+        <OrderTable orders={overview.recent_orders} today={overview.today} />
       </section>
-      <section className="surface">
-        <div className="panel-top"><div><h2>Alertas operativas</h2><p>Bloqueos, vencimientos y reposición</p></div>
-          <a className="text-button" href="#/alertas">Ver todas <ArrowRight size={15} /></a></div>
+      <aside className="surface dispatch-alerts">
+        <div className="panel-top"><div><h2>Alertas operativas</h2><p>Bloqueos, vencimientos y reposición.</p></div></div>
         <AlertList alerts={overview.recent_alerts} />
-      </section>
+        <a className="text-button dispatch-link" href="#/alertas">Ver todas <ArrowRight size={15} /></a>
+      </aside>
     </div>
-    <section className="surface">
-      <div className="panel-top"><div><h2>Órdenes por vencimiento</h2><p>Compromisos con fecha más próxima y órdenes vencidas</p></div>
-        <a className="text-button" href="#/ordenes">Ver órdenes <ArrowRight size={15} /></a></div>
-      <OrderTable orders={overview.recent_orders} today={overview.today} />
+    <section className="surface dispatch-areas">
+      <div className="panel-top"><div><h2>Avance por área</h2><p>Promedio de avance de las órdenes de cada área.</p></div></div>
+      <ul className="area-list">{Object.entries(areaLabels).map(([area, label]) => {
+        const summary = overview.areas.find(entry => entry.area === area);
+        return <li key={area}><div><a className="row-title" href={'#/ordenes?area=' + area}>{label}</a>
+          <small>{summary?.total ?? 0} órdenes</small></div><Progress value={summary?.progress ?? 0} /></li>;
+      })}</ul>
     </section>
   </>;
 }
