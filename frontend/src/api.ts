@@ -31,6 +31,9 @@ export interface Overview {
 }
 
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  if (import.meta.env.VITE_PUBLIC_DEMO === '1') {
+    return (await import('./public-demo')).demoRequest<T>(path, options);
+  }
   const response = await fetch('/api/v1' + path, {
     ...options,
     headers: { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}) },

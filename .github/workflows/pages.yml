@@ -1,0 +1,33 @@
+name: Public demo
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Build the public demo
+        run: |
+          cd frontend
+          npm ci
+          VITE_PUBLIC_DEMO=1 npm run build -- --base /EnterpriseTrack/ --outDir ../_site
+          cd ..
+          python3 public_demo/seed.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: publish
+        uses: actions/deploy-pages@v4

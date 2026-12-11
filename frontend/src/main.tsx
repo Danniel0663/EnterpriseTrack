@@ -8,6 +8,8 @@ import { NewOrder, NewStock, OrderPanel, StockPanel } from './operations';
 import { Alerts, Dashboard, Inventory, Orders } from './screens';
 import './styles.css';
 
+const publicDemo = import.meta.env.VITE_PUBLIC_DEMO === '1';
+
 const links = [
   { page: 'resumen', label: 'Resumen', icon: 'floor' as const },
   { page: 'ordenes', label: 'Órdenes de trabajo', icon: 'orders' as const },
@@ -49,7 +51,7 @@ function App() {
         aria-current={page === link.page ? 'page' : undefined}><PlantGlyph name={link.icon} size={19} /><span>{link.label}</span>
         {link.page === 'alertas' && Boolean(overview.data?.alerts) && <span className="nav-count">{overview.data?.alerts}</span>}
       </a>)}</nav>
-      <a className="sidebar-api" href="/api/docs">Documentación de la API <span aria-hidden="true">↗</span></a>
+      <a className="sidebar-api" href={publicDemo ? 'https://github.com/Danniel0663/EnterpriseTrack#readme' : '/api/docs'}>{publicDemo ? 'Proyecto y API' : 'Documentación de la API'} <span aria-hidden="true">↗</span></a>
     </aside>
     <div className="workspace">
       <header className="topbar">
@@ -58,6 +60,8 @@ function App() {
           {overview.error ? 'Conexión interrumpida' : overview.loading ? 'Sincronizando' : 'Sistema operativo'}</span>
       </header>
       <main className="main">
+        {publicDemo && <div className="notice"><span>Demo pública con datos de ejemplo. Tus cambios se guardan en este navegador.</span>
+          <button onClick={async () => { (await import('./public-demo')).resetPublicDemo(); window.location.reload(); }}>Reiniciar demo</button></div>}
         {notice && <div className="notice" role="status"><span>{notice}</span><button onClick={() => setNotice('')} aria-label="Descartar aviso">×</button></div>}
         {page === 'resumen' && (overview.data
           ? <Dashboard overview={overview.data} onCreate={() => setDialog('order')} />

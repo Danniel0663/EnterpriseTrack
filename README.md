@@ -4,6 +4,10 @@ Aplicación para coordinar órdenes de trabajo, medir el avance por área y cont
 
 EnterpriseTrack connects work orders, industrial progress, material movements and operational alerts in one local workspace. It uses React and TypeScript, FastAPI, PostgreSQL and Docker Compose.
 
+**[Abrir demo pública](https://danniel0663.github.io/EnterpriseTrack/)** · Sin registro
+
+Puedes crear órdenes, registrar avances, asociar salidas de inventario a una orden y seguir el efecto en las alertas. La demo inicia con datos ficticios y guarda tus cambios en este navegador. El entorno local incluye FastAPI y PostgreSQL para probar las mismas operaciones con persistencia en el servidor.
+
 ![Órdenes ordenadas por vencimiento, alertas y avance de las áreas con datos de demostración](docs/dashboard.png)
 
 [Detalle de una orden de trabajo](docs/orden.png)
